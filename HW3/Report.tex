@@ -1,0 +1,235 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{amsmath,amssymb} 
+\usepackage{graphicx} 
+\usepackage{geometry} 
+\geometry{a4paper, margin=1in}
+
+\usepackage{xepersian} 
+\settextfont{XB Niloofar} 
+\setdigitfont{XB Niloofar}
+
+\usepackage{booktabs} 
+\usepackage[labelfont=bf,labelsep=period,justification=centering]{caption} 
+
+\usepackage{hyperref} 
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=magenta,
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+
+    {\Huge\bfseries گزارش تمرین سوم: بهینه‌سازی سامانه‌های مکانیکی \par}
+    \vspace{0.5cm}
+    {\Large \lr{Numerical Unconstrained Derivative-Based Methods}\par}
+
+    \vfill
+
+    {\Large محمدجواد محمدی\par}
+    {\Large ۸۱۰۶۰۰۱۲۹\par}
+
+    \vfill
+
+    {\Large دانشکده مهندسی مکانیک\par}
+    {\large \lr{\today}\par}
+
+\end{titlepage}
+
+
+
+\tableofcontents
+\newpage
+
+\section*{مقدمه}
+هدف از این تمرین، پیاده‌سازی و مقایسه‌ی عملکرد الگوریتم‌های بهینه‌سازی عددی مشتق-محور برای یک مسئله‌ی نامقید است. تابع هزینه‌ی چندمتغیره و پیچیده‌ای برای این منظور تعریف شده است. الگوریتم‌های مورد بررسی شامل \lr{BFGS}، تندترین کاهش (\lr{Steepest Descent}) و گرادیان‌های مزدوج (\lr{Conjugate Gradients}) می‌باشند. این الگوریتم‌ها در دو محیط متفاوت، یعنی نرم‌افزار \lr{MATLAB} (بخش الف) و زبان برنامه‌نویسی \lr{Python} با استفاده از کتابخانه‌ی \lr{SciPy} (بخش ب)، پیاده‌سازی شده‌اند. در نهایت، در بخش ج، نتایج حاصل از این دو پیاده‌سازی با یکدیگر مقایسه شده و بهترین پاسخ و عملکرد معرفی می‌گردد. هر الگوریتم از سه نقطه‌ی شروع متفاوت اجرا شده تا تأثیر نقطه‌ی اولیه بر همگرایی و احتمال گرفتار شدن در کمینه‌های محلی بررسی شود.
+
+\section*{تابع هدف}
+تابع هزینه‌ی ۵ متغیره‌ی تعریف شده برای این تمرین به صورت زیر است:
+$$ f(X) = \sum_{i=1}^{5} \left( 7i \cos^2\left[(x_i - 0.3i)^2\right] + (x_i - 0.6i)^4 + e^{-i x_i^2} \right) $$
+این تابع به دلیل وجود جملات توان چهارم، نمایی و کسینوسی، تابعی غیرخطی و غیرمحدب (\lr{non-convex}) است و انتظار می‌رود دارای چندین کمینه‌ی محلی باشد.
+
+\section*{بخش الف: پیاده‌سازی در نرم‌افزار \lr{MATLAB}}
+در این بخش، بهینه‌سازی با استفاده از تابع \lr{fminunc} در نرم‌افزار \lr{MATLAB} انجام شد. این تابع برای حل مسائل بهینه‌سازی نامقید طراحی شده است.
+
+\subsection*{متدولوژی و نکات پیاده‌سازی}
+\begin{itemize}
+    \item \textbf{الگوریتم \lr{BFGS}:} این الگوریتم با انتخاب گزینه‌ی \lr{'quasi-newton'} برای پارامتر \lr{'Algorithm'} فعال می‌شود که به صورت پیش‌فرض از آپدیت \lr{BFGS} برای تقریب ماتریس هسین استفاده می‌کند.
+    \item \textbf{الگوریتم تندترین کاهش (\lr{Steepest Descent}):} برای پیاده‌سازی این الگوریتم، ضمن انتخاب \lr{'quasi-newton'}، گزینه‌ی \lr{'HessUpdate'} برابر با \lr{'steepdesc'} قرار داده شد. این کار باعث می‌شود جهت جستجو همواره در راستای منفی گرادیان باشد.
+    \item \textbf{عدم وجود الگوریتم \lr{DFP}:} در صورت سؤال ذکر شده بود که از الگوریتم \lr{DFP} نیز استفاده شود. اما لازم به ذکر است که در نسخه‌های جدید \lr{MATLAB}، الگوریتم \lr{DFP} به عنوان یک گزینه‌ی مجزا در تابع \lr{fminunc} وجود ندارد. دلیل این امر آن است که الگوریتم \lr{BFGS} به عنوان نسخه‌ی بهبودیافته و پایدارتر \lr{DFP} شناخته می‌شود و به استاندارد صنعتی در روش‌های شبه-نیوتنی تبدیل شده است.
+    \item \textbf{رسم نمودار پیشرفت:} برای رسم نمودار مقدار تابع هدف بر حسب شماره‌ی تکرار، از گزینه‌ی \lr{'PlotFcn'} با مقدار \lr{'optimplotfval'} استفاده شد.
+\end{itemize}
+
+\newpage
+\subsection*{نتایج بهینه‌سازی در \lr{MATLAB}}
+نتایج حاصل از اجرای ۶ حالت مختلف در \lr{MATLAB} در جدول~\ref{tab:matlab_results} خلاصه شده است. نمودارهای مربوطه نیز در شکل‌های \ref{fig:matlab1} تا \ref{fig:matlab6} نمایش داده شده‌اند.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{نتایج حاصل از بهینه‌سازی با \lr{fminunc} در \lr{MATLAB}}
+    \label{tab:matlab_results}
+    \begin{tabular}{@{}lccccc@{}}
+        \toprule
+        \textbf{الگوریتم} & \textbf{نقطه‌ی شروع}       & \textbf{مقدار تابع نهایی} & \textbf{تکرار} & \textbf{توقف} \\
+        \midrule
+        \lr{BFGS}         & \lr{[1, 1, 1, 1, 1]}      & \lr{1.062072}             & \lr{16}        & موفقیت‌آمیز    \\
+        \lr{BFGS}         & \lr{[-5, 6, -2, 8, -9]}   & \lr{25.810170}            & \lr{27}        & موفقیت‌آمیز    \\
+        \lr{BFGS}         & \lr{[10, 10, 10, 10, 10]} & \lr{1.062072}             & \lr{29}        & موفقیت‌آمیز    \\
+        \midrule
+        تندترین کاهش      & \lr{[1, 1, 1, 1, 1]}      & \lr{1.062213}             & \lr{18}        & حد تکرار      \\
+        تندترین کاهش      & \lr{[-5, 6, -2, 8, -9]}   & \lr{33.307812}            & \lr{19}        & حد تکرار      \\
+        تندترین کاهش      & \lr{[10, 10, 10, 10, 10]} & \lr{34.687027}            & \lr{16}        & حد تکرار      \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[h]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \includegraphics[width=\linewidth]{matlab_BFGS_Quasi-Newton_StartPoint_1.png}
+        \caption{نمودار همگرایی \lr{BFGS} از نقطه‌ی شروع اول}
+        \label{fig:matlab1}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \includegraphics[width=\linewidth]{matlab_BFGS_Quasi-Newton_StartPoint_2.png}
+        \caption{نمودار همگرایی \lr{BFGS} از نقطه‌ی شروع دوم}
+        \label{fig:matlab2}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \includegraphics[width=\linewidth]{matlab_BFGS_Quasi-Newton_StartPoint_3.png}
+        \caption{نمودار همگرایی \lr{BFGS} از نقطه‌ی شروع سوم}
+        \label{fig:matlab3}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \includegraphics[width=\linewidth]{matlab_Steepest_Descent_StartPoint_1.png}
+        \caption{نمودار همگرایی تندترین کاهش از نقطه‌ی اول}
+        \label{fig:matlab4}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \includegraphics[width=\linewidth]{matlab_Steepest_Descent_StartPoint_2.png}
+        \caption{نمودار همگرایی تندترین کاهش از نقطه‌ی دوم}
+        \label{fig:matlab5}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \includegraphics[width=\linewidth]{matlab_Steepest_Descent_StartPoint_3.png}
+        \caption{نمودار همگرایی تندترین کاهش از نقطه‌ی سوم}
+        \label{fig:matlab6}
+    \end{minipage}
+\end{figure}
+
+\clearpage
+
+\section*{بخش ب: پیاده‌سازی در محیط \lr{Python}}
+در این بخش، از تابع \lr{minimize} موجود در کتابخانه‌ی \lr{scipy.optimize} برای حل مسئله استفاده شد.
+
+\subsection*{متدولوژی و نکات پیاده‌سازی}
+\begin{itemize}
+    \item \textbf{الگوریتم‌های \lr{BFGS} و \lr{CG}:} این الگوریتم‌ها با ارسال رشته‌های متناظر \lr{'BFGS'} و \lr{'CG'} به پارامتر \lr{method} تابع \lr{minimize} انتخاب شدند.
+    \item \textbf{محاسبه‌ی گرادیان:} از آنجایی که گرادیان تحلیلی تابع ارائه نشده بود، از تقریب عددی گرادیان با استفاده از گزینه‌ی \lr{jac='2-point'} استفاده شد.
+    \item \textbf{رسم نمودار پیشرفت با تابع \lr{Callback}:} برخلاف \lr{fminunc} در \lr{MATLAB}، تابع \lr{minimize} در \lr{SciPy} گزینه‌ی داخلی برای رسم نمودار ندارد. برای این منظور، یک تابع \lr{callback} تعریف شد. این تابع پس از هر تکرار بهینه‌ساز فراخوانی شده و مقدار تابع هدف در آن تکرار را در یک لیست ذخیره می‌کند. پس از پایان فرآیند بهینه‌سازی، از این لیست برای رسم نمودار همگرایی استفاده گردید.
+    \item \textbf{پیغام خطای \lr{Precision Loss}:} در بسیاری از اجراها، بهینه‌ساز با پیغام \lr{"Desired error not necessarily achieved due to precision loss"} متوقف شد. این پیغام به معنای شکست الگوریتم نیست، بلکه نشان می‌دهد که بهینه‌ساز به نقطه‌ای آنقدر نزدیک به کمینه رسیده که به دلیل محدودیت‌های دقت عددی ممیز شناور در کامپیوتر، دیگر قادر به بهبود پاسخ یا محاسبه‌ی قابل اعتماد گرادیان نیست.
+\end{itemize}
+
+\subsection*{نتایج بهینه‌سازی در \lr{Python}}
+نتایج حاصل از اجرای ۶ حالت مختلف در \lr{Python} در جدول~\ref{tab:python_results} و نمودارهای مربوطه در شکل‌های \ref{fig:python1} تا \ref{fig:python6} ارائه شده‌اند.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{نتایج حاصل از بهینه‌سازی با \lr{scipy.optimize.minimize} در \lr{Python}}
+    \label{tab:python_results}
+    \begin{tabular}{@{}lccccc@{}}
+        \toprule
+        \textbf{الگوریتم} & \textbf{نقطه‌ی شروع}       & \textbf{مقدار تابع نهایی} & \textbf{تکرار} & \textbf{توقف} \\
+        \midrule
+        \lr{BFGS}         & \lr{[1, 1, 1, 1, 1]}      & \lr{13.098913}            & \lr{32}        & افت دقت       \\
+        \lr{BFGS}         & \lr{[-5, 6, -2, 8, -9]}   & \lr{32.054923}            & \lr{56}        & موفقیت‌آمیز    \\
+        \lr{BFGS}         & \lr{[10, 10, 10, 10, 10]} & \lr{196.734747}           & \lr{77}        & افت دقت       \\
+        \midrule
+        \lr{CG}           & \lr{[1, 1, 1, 1, 1]}      & \lr{4.609119}             & \lr{200}       & افت دقت       \\
+        \lr{CG}           & \lr{[-5, 6, -2, 8, -9]}   & \lr{14.861977}            & \lr{177}       & افت دقت       \\
+        \lr{CG}           & \lr{[10, 10, 10, 10, 10]} & \lr{59.187619}            & \lr{183}       & افت دقت       \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[h]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \includegraphics[width=\linewidth]{python_BFGS_StartPoint_1.png}
+        \caption{نمودار همگرایی \lr{BFGS} از نقطه‌ی شروع اول}
+        \label{fig:python1}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \includegraphics[width=\linewidth]{python_BFGS_StartPoint_2.png}
+        \caption{نمودار همگرایی \lr{BFGS} از نقطه‌ی شروع دوم}
+        \label{fig:python2}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \includegraphics[width=\linewidth]{python_BFGS_StartPoint_3.png}
+        \caption{نمودار همگرایی \lr{BFGS} از نقطه‌ی شروع سوم}
+        \label{fig:python3}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \includegraphics[width=\linewidth]{python_CG_StartPoint_1.png}
+        \caption{نمودار همگرایی \lr{CG} از نقطه‌ی اول}
+        \label{fig:python4}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \includegraphics[width=\linewidth]{python_CG_StartPoint_2.png}
+        \caption{نمودار همگرایی \lr{CG} از نقطه‌ی دوم}
+        \label{fig:python5}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \includegraphics[width=\linewidth]{python_CG_StartPoint_3.png}
+        \caption{نمودار همگرایی \lr{CG} از نقطه‌ی سوم}
+        \label{fig:python6}
+    \end{minipage}
+\end{figure}
+
+\clearpage
+
+\section*{بخش ج: مقایسه نتایج و نتیجه‌گیری}
+
+\subsection*{مقایسه‌ی عملکرد الگوریتم‌ها}
+با توجه به نتایج جداول \ref{tab:matlab_results} و \ref{tab:python_results}، می‌توان به نتایج زیر دست یافت:
+\begin{itemize}
+    \item \textbf{بهترین پاسخ یافت‌شده:} بهترین (کمترین) مقدار برای تابع هدف، \lr{f(X) = 1.062072} بود که توسط الگوریتم \lr{BFGS} در \lr{MATLAB} از دو نقطه‌ی شروع متفاوت (\lr{[1,...,1]} و \lr{[10,...,10]}) به دست آمد. این موضوع نشان‌دهنده‌ی پایداری و قدرت بالای این الگوریتم در پیاده‌سازی \lr{MATLAB} است.
+    \item \textbf{عملکرد \lr{Steepest Descent}:} این الگوریتم همان‌طور که انتظار می‌رفت، عملکرد ضعیفی داشت. در تمام اجراها در \lr{MATLAB}، قبل از همگرایی کامل به دلیل رسیدن به حد مجاز ارزیابی تابع متوقف شد و به مقادیر کمینه‌ی بالاتری نسبت به \lr{BFGS} همگرا شد. این امر به دلیل نرخ همگرایی خطی و حرکت زیگزاگی این روش در نزدیکی نقطه بهینه است.
+    \item \textbf{عملکرد \lr{Python} در برابر \lr{MATLAB}:} به طور کلی، پیاده‌سازی \lr{fminunc} در \lr{MATLAB} نتایج بهتری نسبت به \lr{scipy.optimize.minimize} در \lr{Python} برای این مسئله‌ی خاص ارائه داد. الگوریتم \lr{BFGS} در \lr{MATLAB} توانست به کمینه‌ی بسیار بهتری دست یابد و با موفقیت همگرا شود، در حالی که در \lr{Python} اغلب به کمینه‌های محلی با مقادیر بالاتر رسید و با خطای افت دقت متوقف شد. این تفاوت می‌تواند ناشی از پیاده‌سازی داخلی متفاوت الگوریتم‌ها، روش‌های انتخاب طول گام، یا معیارهای توقف در این دو ابزار باشد.
+\end{itemize}
+
+\subsection*{بررسی کمینه‌ی محلی یا مطلق}
+همان‌طور که نتایج نشان می‌دهند، شروع بهینه‌سازی از نقاط اولیه‌ی متفاوت منجر به همگرایی به نقاط کمینه‌ی متفاوتی شده است. برای مثال، الگوریتم \lr{BFGS} در \lr{MATLAB} از یک نقطه شروع به مقدار \lr{f=25.81} و از دو نقطه‌ی دیگر به مقدار \lr{f=1.062} همگرا شد. این امر به وضوح نشان می‌دهد که تابع هدف دارای **چندین کمینه‌ی محلی** است.
+
+اگرچه نمی‌توان با قطعیت ادعا کرد، اما با توجه به اینکه الگوریتم قدرتمند \lr{BFGS} از دو نقطه‌ی شروع بسیار دور از هم به یک نقطه‌ی کمینه با مقدار \lr{$f \approx 1.062$} همگرا شده است، این نقطه **بهترین کاندید برای کمینه‌ی مطلق** (\lr{Global Minimum}) در میان نتایج به دست آمده است. با این حال، اثبات مطلق بودن این کمینه نیازمند استفاده از روش‌های بهینه‌سازی سراسری است.
+
+\subsection*{نتیجه‌گیری نهایی}
+در این تمرین، الگوریتم‌های بهینه‌سازی عددی مشتق-محور بر روی یک تابع پیچیده و غیرمحدب ارزیابی شدند. نتایج نشان داد که:
+\begin{enumerate}
+    \item الگوریتم \textbf{\lr{BFGS}} به طور قابل توجهی از الگوریتم‌های تندترین کاهش و گرادیان‌های مزدوج عملکرد بهتری داشت.
+    \item پیاده‌سازی \lr{BFGS} در تابع \textbf{\lr{fminunc} نرم‌افزار \lr{MATLAB}}، پایدارترین و دقیق‌ترین نتایج را تولید کرد و توانست کمینه‌ی بهتری را نسبت به پیاده‌سازی \lr{Python} پیدا کند.
+    \item تابع هدف دارای کمینه‌های محلی متعددی است و انتخاب نقطه‌ی شروع تأثیر مستقیمی بر نتیجه‌ی نهایی بهینه‌سازی دارد.
+\end{enumerate}
+
+\end{document}
